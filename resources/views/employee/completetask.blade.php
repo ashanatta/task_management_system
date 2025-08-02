@@ -1,0 +1,56 @@
+@extends('layouts.employee')
+
+@section('content')
+  <div class="container my-5">
+    <h2 class="mb-4 text-primary fw-bold">📋 My completed Tasks</h2>
+
+    @if($tasks->isEmpty())
+      <div class="alert alert-info">You have no tasks Completed.</div>
+    @else
+      <div class="row row-cols-1 row-cols-md-2 g-4">
+        @foreach($tasks as $task)
+          <div class="col">
+            <div class="card shadow-sm border-0 h-100">
+              <div class="card-body">
+                <h5 class="card-title text-dark fw-bold"><a class="text-success " href="{{ route('tasks.info',$task->id) }}">{{ $task->title }}</a></h5>
+
+                <span class="badge bg-secondary mb-2">
+                  📁 Project: {{ $task->project->project ?? '—' }}
+                </span>
+
+                <p class="card-text mb-2">
+                  📅 <strong>Start:</strong> {{ \Carbon\Carbon::parse($task->pivot->start_date)->format('d M Y') }} <br>
+                  📅 <strong>End:</strong> {{ \Carbon\Carbon::parse($task->pivot->end_date)->format('d M Y') }}
+                </p>
+
+                <form action="{{ route('tasks.updateStatus', $task->id) }}" method="POST">
+                  @csrf
+                  @method('PATCH')
+                  <label for="status_{{ $task->id }}" class="form-label fw-semibold">Task Status</label>
+                  <select name="status" id="status_{{ $task->id }}" class="form-select" onchange="this.form.submit()">
+                    <option value="incomplete" {{ $task->pivot->status == 'incomplete' ? 'selected' : '' }}>Incomplete</option>
+                    <option value="inprogress" {{ $task->pivot->status == 'inprogress' ? 'selected' : '' }}>In Progress</option>
+                    <option value="completed"  {{ $task->pivot->status == 'completed'  ? 'selected' : '' }}>Completed</option>
+                  </select>
+                </form>
+              </div>
+            </div>
+          </div>
+        @endforeach
+      </div>
+    @endif
+  </div>
+
+  <style>
+    .card {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    }
+    select.form-select {
+      cursor: pointer;
+    }
+  </style>
+@endsection
